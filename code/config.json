@@ -1,0 +1,619 @@
+{
+  "frozen_on": "2026-12-05",
+  "frozen_before": "any field diff, agreement or count is computed (P3 of GATE.md section 5.3)",
+  "seeds": {
+    "master": 20261205,
+    "validity_sample": 1405,
+    "bootstrap": 7,
+    "permutation": 11
+  },
+  "draws": {
+    "bootstrap": 1000,
+    "permutation": 1000
+  },
+  "snapshot": {
+    "download_date": "2026-12-05",
+    "archive_coverage_end_month": "JUN-2025",
+    "current_coverage_end_month": "OCT-2026"
+  },
+  "population": {
+    "drop_report_types": [
+      "No New or Updated Incident Reports",
+      "Monthly - No Incident"
+    ],
+    "drop_blank_incident_date": true,
+    "primary": "archive_ADS",
+    "secondary_versions": [
+      "archive_ADAS",
+      "current_ADS",
+      "current_ADAS"
+    ],
+    "counts_only": [
+      "archive_OTHER",
+      "current_OTHER"
+    ]
+  },
+  "gate": {
+    "min_multi_version_ads_plus_adas": 300,
+    "min_multi_version_ads": 150,
+    "min_co_reported_ads": 150,
+    "min_complete_share": 0.9
+  },
+  "fields": [
+    {
+      "column": "Reporting Entity",
+      "type": "value",
+      "group": "Reporting Entity",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Make",
+      "type": "value",
+      "group": "Make",
+      "unknown_flag": "Make - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Model",
+      "type": "value",
+      "group": "Model",
+      "unknown_flag": "Model - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Model Year",
+      "type": "value",
+      "group": "Model Year",
+      "unknown_flag": "Model Year - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Driver / Operator Type",
+      "type": "value",
+      "group": "Driver / Operator Type",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Automation System Engaged?",
+      "type": "value",
+      "group": "Automation System Engaged?",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Operating Entity",
+      "type": "value",
+      "group": "Operating Entity",
+      "unknown_flag": "Operating Entity - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Incident Date",
+      "type": "value",
+      "group": "Incident Date",
+      "unknown_flag": "Incident Date - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Incident Time (24:00)",
+      "type": "value",
+      "group": "Incident Time (24:00)",
+      "unknown_flag": "Incident Time - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "City",
+      "type": "value",
+      "group": "City",
+      "unknown_flag": "City - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "State",
+      "type": "value",
+      "group": "State",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Roadway Type",
+      "type": "value",
+      "group": "Roadway Type",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Crash With",
+      "type": "value",
+      "group": "Crash With",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Highest Injury Severity Alleged",
+      "type": "value",
+      "group": "Highest Injury Severity Alleged",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Pre-Crash Movement",
+      "type": "value",
+      "group": "CP Pre-Crash Movement",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Pre-Crash Movement",
+      "type": "value",
+      "group": "SV Pre-Crash Movement",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Precrash Speed (MPH)",
+      "type": "value",
+      "group": "SV Precrash Speed (MPH)",
+      "unknown_flag": "SV Pre-crash Speed - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Investigating Agency",
+      "type": "value",
+      "group": "Investigating Agency",
+      "unknown_flag": "Investigating Agency - Unknown",
+      "cbi_flag": null
+    },
+    {
+      "column": "Within ODD?",
+      "type": "value",
+      "group": "Within ODD?",
+      "unknown_flag": null,
+      "cbi_flag": "Within ODD? - CBI"
+    },
+    {
+      "column": "Source - Complaint/Claim",
+      "type": "flag",
+      "group": "Source of notice (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Source - Telematics",
+      "type": "flag",
+      "group": "Source of notice (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Source - Law Enforcement",
+      "type": "flag",
+      "group": "Source of notice (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Source - Field Report",
+      "type": "flag",
+      "group": "Source of notice (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Source - Testing",
+      "type": "flag",
+      "group": "Source of notice (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Source - Media",
+      "type": "flag",
+      "group": "Source of notice (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Weather - Clear",
+      "type": "flag",
+      "group": "Weather (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Weather - Snow",
+      "type": "flag",
+      "group": "Weather (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Weather - Cloudy",
+      "type": "flag",
+      "group": "Weather (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Weather - Rain",
+      "type": "flag",
+      "group": "Weather (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Weather - Severe Wind",
+      "type": "flag",
+      "group": "Weather (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Rear Left",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Left",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Front Left",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Rear",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Top",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Front",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Rear Right",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Right",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Front Right",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Bottom",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "CP Contact Area - Unknown",
+      "type": "flag",
+      "group": "Crash-partner contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Rear Left",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Left",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Front Left",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Rear",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Top",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Front",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Rear Right",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Right",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Front Right",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Bottom",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "SV Contact Area - Unknown",
+      "type": "flag",
+      "group": "Subject-vehicle contact area (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - EDR",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - Police Rpt",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - Telematics",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - Complaints",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - Video",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - Other",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - No Data",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    },
+    {
+      "column": "Data Availability - Unknown",
+      "type": "flag",
+      "group": "Data availability (flags)",
+      "unknown_flag": null,
+      "cbi_flag": null
+    }
+  ],
+  "field_set_rule": "structured columns present under the same name in both the archive (137 columns) and current (116 columns) files; identifiers, report administration columns, PII-redacted-by-design location columns, VIN and serial number excluded; '- Unknown' and CBI columns folded into their value column",
+  "excluded_columns_note": {
+    "administrative": [
+      "Report ID",
+      "Report Version",
+      "Report Type",
+      "Report Month",
+      "Report Year",
+      "Report Submission Date"
+    ],
+    "identifiers_scored_separately": [
+      "Same Incident ID",
+      "Same Vehicle ID"
+    ],
+    "redacted_by_design": [
+      "VIN",
+      "Serial Number",
+      "Latitude",
+      "Longitude",
+      "Address",
+      "Zip Code"
+    ],
+    "narrative_scored_changed_or_unchanged": [
+      "Narrative"
+    ]
+  },
+  "narrative": {
+    "column": "Narrative",
+    "cbi_flag": "Narrative - CBI?"
+  },
+  "negative_control_fields": [
+    "Reporting Entity",
+    "Make",
+    "Model Year",
+    "Incident Date",
+    "State"
+  ],
+  "identifier_fields": [
+    "Same Incident ID",
+    "Same Vehicle ID"
+  ],
+  "unknown_tokens": [
+    "unknown",
+    "unknown, see narrative",
+    "unk"
+  ],
+  "redaction_markers": [
+    "[redacted",
+    "[may contain",
+    "[xxx]"
+  ],
+  "change_classes": {
+    "fill_in": "Missing or Unknown to a value",
+    "correction": "value to a different value",
+    "retraction": "value to Missing or Unknown",
+    "redaction_change": "either side redacted, sides differ",
+    "unknown_token_change": "Missing to Unknown or back",
+    "formatting_only": "raw strings differ, normalised tokens equal (not a revision)"
+  },
+  "severity_map": {
+    "fatal": [
+      "fatality"
+    ],
+    "injury": [
+      "serious",
+      "moderate",
+      "minor",
+      "serious w/ hospitalization",
+      "serious w/o hospitalization",
+      "moderate w/ hospitalization",
+      "moderate w/o hospitalization",
+      "minor w/ hospitalization",
+      "minor w/o hospitalization"
+    ],
+    "none": [
+      "no injuries reported",
+      "no injured reported",
+      "property damage. no injured reported"
+    ],
+    "unknown": [
+      "unknown",
+      ""
+    ]
+  },
+  "severity_order": [
+    "none",
+    "injury",
+    "fatal"
+  ],
+  "any_injury_classes": [
+    "injury",
+    "fatal"
+  ],
+  "regimes": {
+    "basis": "Report Submission Date of the first version",
+    "R1_original_first_amended": [
+      "JUN-2021",
+      "APR-2023"
+    ],
+    "transition": [
+      "MAY-2023",
+      "MAY-2023"
+    ],
+    "R2_second_amended": [
+      "JUN-2023",
+      "JUN-2025"
+    ],
+    "R3_third_amended": "current files (from June 16, 2025)"
+  },
+  "censoring": {
+    "rule": "first version submitted at least 12 months before the last month covered by its file",
+    "months": 12
+  },
+  "rq2": {
+    "population": "archive ADS crash rows, Same Incident ID with exactly two distinct Reporting Entity values, latest version of each entity's report",
+    "multiple_reports_same_entity": "keep the report with the latest last-version submission month, ties by Report ID",
+    "operator_rule": "a report is the operator's report when its Reporting Entity matches its own Operating Entity after removing punctuation and company suffixes",
+    "incident_year": "from Incident Date of the alphabetically first entity's report",
+    "min_both_valued_to_rank": 50,
+    "answered_if": {
+      "min_incidents_both_valued_injury": 100,
+      "min_fields_with_50_both_valued": 5
+    },
+    "null": "for each incident keep entity A's report and swap in entity B's report from a different incident with the same entity pair and incident year; incidents with no such partner are left out of the null; 1,000 draws"
+  },
+  "rq3": {
+    "unit": "incident (Same Incident ID; a blank ID makes the report its own incident) in archive ADS crash rows",
+    "rules": {
+      "operator_latest": "baseline: latest version, one report per incident, operator's report preferred (ties by Reporting Entity, then Report ID)",
+      "latest_recent": "latest version of the report whose last version was submitted most recently (ties: operator, then Reporting Entity, then Report ID)",
+      "first": "first version of the baseline report",
+      "other_entity": "latest version, non-operator report preferred (single-report incidents equal the baseline)",
+      "maximum": "highest known class over all versions of all reports for the incident",
+      "minimum": "lowest known class over all versions of all reports for the incident"
+    },
+    "cell": "Reporting Entity of the baseline report x incident year of the baseline report",
+    "min_cell": 20,
+    "small_cells": "pooled per incident year as 'other'",
+    "S2": "max over cells with 20 or more incidents (pooled cells included) of (any-injury count under maximum - any-injury count under minimum) / any-injury count under the baseline; a zero baseline uses denominator 1 and is flagged"
+  },
+  "bands": {
+    "S1": "share of multi-version archive ADS crash reports with known first and last four-level class whose class differs",
+    "S2": "see rq3.S2",
+    "stable": "S1 < 0.05 and S2 < 0.05",
+    "material": "S1 >= 0.10 or S2 >= 0.10",
+    "moderate": "otherwise"
+  },
+  "validity": {
+    "sample_size": 100,
+    "min_correct": 97,
+    "source": "first-to-last field-change records of the primary population"
+  },
+  "stop_rules": {
+    "p4_empty_or_narrative_only_share": 0.9
+  }
+}

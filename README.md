@@ -16,6 +16,12 @@ python src/clean_split.py SGO-2021-01_Incident_Reports_ADS.csv --out incidents.c
 
 The CSVs are published by NHTSA (current file: https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/SGO-2021-01_Incident_Reports_ADS.csv; 2021-2025 archive under https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/Archive-2021-2025/) and are not included here.
 
+## Layout
+
+- `src/clean_split.py`: the leakage-free split tool.
+- `code/`: the measurement pipeline (`sgo_lib.py` shared helpers, `p0_files.py` file inventory and checksums, `p2_gate.py` data gate, `p3_freeze.py` configuration freeze, `p4_rq1.py` and `rq1_engine.py` report-version changes), with `config.json`, `DATA.md` and unit tests.
+- Put the NHTSA CSVs in `data/raw/sgo/`; outputs go to `results/`.
+
 ## Status
 
-Work in progress: the split tool is here; the measurement code will follow.
+Work in progress: the version-change audit stages are here; the co-reporter and model-evaluation stages will follow.
