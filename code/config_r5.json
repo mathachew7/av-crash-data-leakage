@@ -1,0 +1,72 @@
+{
+  "frozen_on": "2026-12-06",
+  "frozen_before": "any round 5 model was trained, any round 5 metric computed, any ADAS archive leakage result seen and the public-pipeline web search started; SHA-256 in CONFIG_R5_SHA256.txt, checked by round5.py",
+  "purpose": "Fix round for BLIND_REVIEW_R3 (Majors 1, 3, 4, 5, 6 and minors 2, 4, 6, 7); every model, feature, split, label and metric not named here is taken unchanged from config_r4.json, config_r3.json and config.json",
+  "inherits": "config_r4.json (P_naive, P_grouped_all, P_clean, P_company, common test rows, estimands); config_r3.json (tasks, labels, features, models, threshold 0.5, repeat seeds 101-505, model seed 20261205, 5 folds); config.json (bootstrap seed 7)",
+  "populations": {
+    "primary": {"snapshot": "archive", "kind": "ADS"},
+    "second_population": {"snapshot": "archive", "kind": "ADAS", "note": "same 60 config.json fields exist in the ADAS file (checked by column names only before freezing); same row filter, incident key, clean_row_rule, tasks, features and models"}
+  },
+  "parallelism": "joblib processes over fits, n_jobs = 8, each fit single-threaded (OMP_NUM_THREADS=1, random forest n_jobs=1); probabilities rounded to 10 decimals as in rounds 3 and 4",
+  "reproduction_check": "primary population, seed set S_split: P_naive@all, P_clean and P_company point values and every repeat mean must equal results/r4_metrics.csv (A0_full) to 1e-6 (1e-4 for rf), else the run stops",
+
+  "seed_sets": {
+    "S_split": "the 5 round 3 repeats: split seed r in [101, 202, 303, 404, 505], model seed fixed 20261205 (identical to round 4)",
+    "S_joint": "5 repeats in which both vary: split seed as S_split and model seed 20261205 + r for r = 0..4 (repeat 0 equals S_split repeat 0); lr and text are deterministic given the split, so only rf and hgb change",
+    "P_company": "leave-one-company-out has fixed folds; only the model seed varies (20261205 + r, r = 0..4)"
+  },
+
+  "Major3_seed_spread": {
+    "entries": "every Table II entry = round 4 M2 metric rows (P_naive@all, P_naive@clean, P_grouped_all@all, P_grouped_all@clean, P_clean; plus P_company) and every estimand (leakage, naive_on_clean_vs_clean, training_composition, test_composition, reported_naive_vs_clean, company_drop), per population, task, model and metric",
+    "report": "headline value (repeat 0), mean, sample SD (ddof 1), minimum and maximum over the 5 repeats, for S_split and for S_joint; estimand values are computed within a repeat index (protocol a repeat r minus protocol b repeat r)",
+    "joint_bootstrap": "B = 5,000 draws; draw b takes one incident-weight vector (bootstrap seed 7, resampling the incident keys of the task's P_naive population, as round 4) and, independently for each of the two protocols in the estimand, one repeat index uniform on 0..4 from numpy default_rng(seed 8); statistic d_b = metric(protocol a, its drawn repeat, weights b) - metric(protocol b, its drawn repeat, weights b); seed set S_joint",
+    "tests": "the 16 leakage tests per population (2 tasks x 4 models x 2 metrics); also reported for the other estimands"
+  },
+
+  "Major4_p_values": {
+    "hypothesis": "one-sided, H0: estimand <= 0 versus H1: estimand > 0 (leakage inflates); for company_drop the same direction (P_clean - P_company > 0)",
+    "p_value": "p = (1 + number of draws with d_b <= 0) / (B + 1), B = 5,000 non-missing draws; smallest attainable p = 1/5,001 = 0.0002, so a Holm factor of 16 gives at least 0.0032 and resolution does not limit significance at 0.05",
+    "variants_reported": ["incident bootstrap only (repeat 0 of each protocol, as round 4), one-sided, B = 5,000", "joint incident and seed bootstrap (Major 3), one-sided, B = 5,000", "round 4 construction reproduced for reference: two-sided 2 x min(share <= 0, share >= 0), floor 1/1,000, 1,000 draws"],
+    "intervals": "percentile 95% (two-sided) from the same draws",
+    "multiplicity": "Holm at 0.05 within each family = one population, one estimand, one bootstrap variant: 16 tests"
+  },
+
+  "Major5_second_population": {
+    "duplicate_audit": "Table I equivalent for the ADAS archive file: round3.population_counts and round3.near_copy (P_naive repeat 0, share of test rows with a same-incident row in training, identical vector, identical narrative) for both tasks; also the version and co-reporter split of multi-row incidents: reports per incident, versions per report",
+    "leakage": "P_naive, P_grouped_all, P_clean with all four models (lr, rf, hgb, text), both tasks, both seed sets; estimands and tests as Major 3 and Major 4",
+    "company_holdout": "P_company as round 4 (companies with fewer than 20 clean incidents in the task population pooled); run only if at least 2 held-out groups exist; per-company metrics where a group has at least 10 positives and 10 negatives",
+    "text_note": "narratives in the ADAS file are mostly confidential (round 1 data check); the text model is still run and the share of non-empty narratives is reported next to it"
+  },
+
+  "Major6_regularized_trees": {
+    "models": {
+      "rf_leaf5": "rf of config_r3 with min_samples_leaf = 5",
+      "rf_leaf20": "rf of config_r3 with min_samples_leaf = 20",
+      "hgb_depth2": "hgb of config_r3 with max_depth = 2"
+    },
+    "protocols": "P_naive, P_grouped_all, P_clean (A0_full features), seed set S_split",
+    "outputs": "metrics per protocol, leakage, reported gap and leakage share for each model next to the unregularized rf and hgb, incident bootstrap one-sided p (B = 5,000) and Holm within the family of 2 tasks x 3 models x 2 metrics = 12 tests",
+    "populations": ["primary", "second_population"]
+  },
+
+  "minor": {
+    "m2_leakage_share": "leakage / reported_naive_vs_clean from unrounded repeat-0 values (and the S_split mean), per population, task, model and metric; reported only when the reported gap's 95% interval excludes 0",
+    "m6_per_company": "for P_company repeat 0: every company in the held-out pool except the largest (each company with its own fold, and each member of the pooled small group listed separately): incidents, positives, negatives, macro-F1 and AUROC (AUROC only when at least 1 positive and 1 negative; flagged 'small' when fewer than 10 of either); also the mean of per-company AUROCs over companies with at least 10 positives and 10 negatives, next to the pooled value",
+    "m7_auprc": "average precision (sklearn average_precision_score, sample_weight for the bootstrap) for P_naive@all, P_naive@clean, P_grouped_all@all, P_grouped_all@clean, P_clean and P_company, repeat 0, with prevalence and incident bootstrap 95% interval from the first 1,000 of the 5,000 draws; leakage in AUPRC (P_naive@clean - P_grouped_all@clean) with interval",
+    "m4_figure_values": "results/r5_figure_protocols.csv: metric, interval and S_split mean for P_naive@all, P_grouped_all@all, P_clean and P_company per population, task and model, for the writer's Fig. 1"
+  },
+
+  "Major1_public_pipelines": {
+    "search": {
+      "sources": ["GitHub (repository and code search through the web)", "Kaggle (datasets and notebooks)", "Papers with Code", "arXiv (papers that link code)", "general web search"],
+      "queries": ["NHTSA standing general order crash classifier", "SGO-2021-01 Incident Reports machine learning", "SGO-2021-01_Incident_Reports_ADS.csv", "NHTSA ADS crash data random forest injury", "NHTSA ADAS crash reports classification train_test_split", "autonomous vehicle crash NHTSA SGO kaggle notebook", "standing general order 2021-01 predict severity"],
+      "budget": "at most 25 searches or page fetches; read-only, normal requests, robots and access blocks respected, no login, no work-around of any block"
+    },
+    "recording": "results/round5_public_pipelines.csv: url, source, what it predicts, data file(s) used, split as written in its code (random row split, grouped, version-filtered, not stated), dedup step (yes/no/not stated), model, reported metric, date accessed, verified_on_page (only facts read on the page; anything else UNVERIFIED)",
+    "inclusion": "code or notebook that trains a supervised model on SGO 2021-01 incident report rows",
+    "reproduction_rule": "if at least one included pipeline uses a random row split without incident grouping, take the first such pipeline in search order whose code is readable; write its protocol (rows kept, label, features, model and hyperparameters as in its code, defaults where unstated, test size and split) into code/config_r5_public.json and freeze its SHA-256 in CONFIG_R5_PUBLIC_SHA256.txt before running; run it on our frozen archive file of the same kind (ADS or ADAS as in its code) and report its own metric plus macro-F1 and AUROC under (a) its own split, (b) the same model and rows with a split grouped by our incident key (same test fraction, 5 seeds), and (c) P_clean (one row per incident, grouped); incident bootstrap 95% intervals; no tuning",
+    "if_none": "report the search honestly: queries, sources, hits, inclusions and why each was excluded"
+  },
+
+  "honest_reading_rule": "every number as computed; intervals covering 0 are called not detected; tests that lose Holm significance under the joint bootstrap are named; nothing in this file changes after the first round 5 result"
+}

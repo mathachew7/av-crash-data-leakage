@@ -1,0 +1,43 @@
+{
+  "frozen_on": "2026-12-06",
+  "frozen_before": "any model of this reproduction was trained or scored; SHA-256 in CONFIG_R5_PUBLIC_SHA256.txt, checked by round5.py",
+  "pipeline": {
+    "url": "https://github.com/mhnrirfan/ML-AI-Risk-Analysis-AV-Data-",
+    "commit": "7e2949f4f4cff605d3e3acc903510b14a7012ddf",
+    "why_this_one": "first included pipeline in search order whose split has no incident grouping (config_r5.json Major1 reproduction_rule); it keeps the latest version of each report and then splits reports at random, so co-reports of one crash can fall on both sides",
+    "files_read": ["<Jupiter Notebooks>/US_Cleaning.ipynb", "<Jupiter Notebooks>/FE.ipynb", "<Jupiter Notebooks>/Supervised.Ipynb"]
+  },
+  "rows": {
+    "source": "our frozen archive files SGO-2021-01_Incident_Reports_ADAS.csv then SGO-2021-01_Incident_Reports_ADS.csv, concatenated in that order (their cell 20)",
+    "version_filter": "keep the row with the highest numeric Report Version per Report ID, first occurrence on ties (their cell 22, groupby idxmax)",
+    "unknown_rule": "every string value containing 'unknown' (case-insensitive) becomes missing (their cell 36)",
+    "date_filter": "drop rows whose Incident Date does not parse as MMM-YYYY (their cell 39)",
+    "label": "Highest Injury Severity Alleged as written in the file (multi-class); rows with a missing label are dropped (deviation: the pipeline imputes the missing labels with XGBoost before the split, which is not installed here and would add label noise of its own); classes with fewer than 10 rows are dropped so that stratification works"
+  },
+  "features": {
+    "columns": ["Make", "Model", "Model Year", "ADS Equipped?", "Automation System Engaged?", "Incident Date", "Incident Time (24:00)", "City", "State", "Roadway Type", "Roadway Surface", "Posted Speed Limit (MPH)", "Lighting", "Crash With", "SV Pre-Crash Movement", "Weather", "SV Contact Area", "Country"],
+    "combined": {
+      "Weather": "names after ' - ' of the flags equal to Y among Weather - Clear, Snow, Cloudy, Fog/Smoke, Rain, Severe Wind, Other, Other Text, joined by ', ' (their cell 30)",
+      "SV Contact Area": "same for the ten SV Contact Area flags (not Unknown), then each name mapped Rear Left, Rear, Rear Right to Back; Left to Nearside; Right to Offside; Front, Front Left, Front Right to Front; Top; Bottom; unique, sorted, joined by ', ' (their cells 30 and 45)",
+      "Country": "constant US (their cell 43)"
+    },
+    "numeric": "Model Year and Posted Speed Limit (MPH) coerced to numbers (their cell 41); missing numbers become -1 (deviation: the pipeline imputes them with XGBoost)",
+    "categorical_missing": "missing categorical values become the string 'missing' (deviation: XGBoost imputation in the pipeline)",
+    "encoding": "fitted on all rows of the protocol before the split, as in their prepare_data: object columns with more than 20 distinct values are frequency encoded (count of the value), the others ordinal encoded; label encoded with LabelEncoder"
+  },
+  "model": "RandomForestClassifier(n_estimators=300, max_features='sqrt', min_samples_leaf=1, min_samples_split=2, max_depth=None, random_state=42, n_jobs=1): the best parameters printed in their notebook output (cell 27); no search (deviation: they search 5 settings with 3-fold CV on the training part); no SMOTENC oversampling (deviation: imbalanced-learn is not installed); no scaling (has no effect on a random forest)",
+  "protocols": {
+    "A_own_split": "train_test_split(test_size=0.2, stratify=label, random_state=s), then train_test_split of the rest with test_size=0.1/0.8 stratified, random_state=s, as validation; fit on the training part (70%), score on the test part",
+    "B_grouped_split": "same rows, encoding and model; test = first fold of StratifiedGroupKFold(5, shuffle=True, random_state=s) grouped by our incident key (round 3 union-find key computed on all crash rows of both files); validation = first fold of StratifiedGroupKFold(8, shuffle=True, random_state=s) of the rest; fit on the remainder",
+    "C_clean": "one row per incident among the pipeline's rows (operator's report first by clean_split.is_operator, then Reporting Entity, then Report ID), encoding refitted on those rows, then the A_own_split procedure",
+    "seeds": [42, 101, 202, 303, 404],
+    "headline_seed": 42
+  },
+  "cross_fitted_estimand": {
+    "purpose": "leakage on identical rows, as the paper's P_naive versus P_grouped_all",
+    "procedure": "5-fold StratifiedKFold (rows) versus 5-fold StratifiedGroupKFold (incident key) out-of-fold predictions over all pipeline rows, same 5 seeds as split seeds; both scored on the C_clean rows (common test rows) and on all rows",
+    "metrics": ["accuracy", "weighted F1", "macro F1"],
+    "bootstrap": "incident bootstrap, 5,000 draws, seed 7; one-sided p = (1 + draws with difference <= 0) / (5,000 + 1); percentile 95% intervals; headline seed 42"
+  },
+  "reported": "accuracy (their headline metric), weighted F1 (theirs), macro F1; mean, SD, minimum and maximum over the 5 seeds; share of A_own_split test rows with a same-incident row in the training part; the pipeline's own published number (RF test accuracy 0.7993) is quoted for context only, since its data snapshot, imputation and oversampling differ"
+}
