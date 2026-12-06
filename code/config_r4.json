@@ -1,0 +1,86 @@
+{
+  "frozen_on": "2026-12-06",
+  "frozen_before": "any round 4 model was trained, any round 4 metric computed and any incident component inspected; SHA-256 in CONFIG_R4_SHA256.txt, checked by round4.py",
+  "purpose": "Fix round for BLIND_REVIEW_R2 M2-M5 and minor points m2-m5; every model, feature, split, label and metric not named here is taken unchanged from config_r3.json",
+  "inherits": "config_r3.json (tasks, labels, base features, models, decision threshold 0.5, repeat seeds, model seed, folds); config.json (bootstrap seed 7, 1,000 draws, fields, severity map, bands)",
+  "populations": {"primary": {"snapshot": "archive", "kind": "ADS"}, "replication": {"snapshot": "current", "kind": "ADS"}},
+  "models": ["lr", "rf", "hgb", "text"],
+  "parallelism": "joblib processes over (protocol, repeat, fold, model) fits, n_jobs = 8; each fit single-threaded (OMP_NUM_THREADS=1, random forest n_jobs=1); probabilities rounded to 10 decimals as in round 3",
+  "reproduction_check": "P_naive and P_clean out-of-fold metrics with full features must equal results/r3_metrics.csv to 1e-6 for lr, hgb and text and 1e-4 for rf, else the run stops",
+
+  "M2_common_test_set": {
+    "question": "leakage alone, with training composition and test composition held fixed",
+    "protocols": {
+      "P_naive": "as round 3: all labelled crash rows, StratifiedKFold over rows",
+      "P_grouped_all": "new: the same labelled crash rows (every version, every co-reporter) as P_naive, StratifiedGroupKFold grouped by the round 3 incident key, same 5 folds and repeat seeds",
+      "P_clean": "as round 3: one row per incident, StratifiedGroupKFold by incident key"
+    },
+    "common_test_rows": "the P_clean rows of the task (one row per incident, the clean_row_rule row, label known); P_naive and P_grouped_all are scored only on these rows, using their own out-of-fold predictions",
+    "estimands": {
+      "leakage": "P_naive@clean_rows minus P_grouped_all@clean_rows (same training rows, same test rows; only the split differs)",
+      "naive_on_clean_vs_clean": "P_naive@clean_rows minus P_clean (review question 1, option b)",
+      "training_composition": "P_grouped_all@clean_rows minus P_clean (extra duplicate rows in training without leakage, option a)",
+      "test_composition": "P_naive@all_rows minus P_naive@clean_rows"
+    },
+    "metrics": "macro-F1 at 0.5 and AUROC; headline repeat = first seed; also the mean over the 5 repeats",
+    "intervals": "joint incident bootstrap, 1,000 draws, seed 7, resampling incident keys of the task's P_naive population, percentile 95%; bootstrap two-sided p = 2 x min(share of draws <= 0, share >= 0), floor 1/1000",
+    "multiplicity": "Holm adjustment of the bootstrap p values within each family; family = one population and one estimand: 2 tasks x 4 models x 2 metrics = 16 tests; also report Bonferroni 95% intervals (percentile 0.025/16 and 1 - 0.025/16)",
+    "populations": ["primary", "replication"]
+  },
+
+  "M3_entity_ablation": {
+    "variants": {
+      "A0_full": "round 3 features",
+      "A1_no_entity": "A0 minus Reporting Entity and Operating Entity",
+      "A2_no_entity_no_make": "A1 minus Make (a strong company proxy: one company's fleet is mostly one make)"
+    },
+    "protocols": ["P_naive", "P_grouped_all", "P_clean", "P_company"],
+    "models": ["lr", "rf", "hgb"],
+    "note": "text models do not use entity fields and are not rerun",
+    "outputs": "metrics per variant; P_naive minus P_clean, leakage (M2 estimand) and P_clean minus P_company per variant; share of the A0 gap that remains = A_k gap / A0 gap (point values, reported only when the A0 gap interval excludes 0)",
+    "populations": ["primary"]
+  },
+
+  "M4_incident_key_validation": {
+    "population": "primary (archive ADS crash rows), round 3 incident key",
+    "resolution_note": "the public Incident Date is month and year only (data dictionary field 50, MMM-YY), and latitude, longitude, address and zip are redacted in this file, so a 1-day date check and a coordinate check are not possible; the rule below uses month, time of day, City and State",
+    "over_merge": {
+      "units": "every incident component with 3 or more crash rows (primary); every component with exactly 2 rows and 2 different Report IDs is checked with the same rule as a secondary list",
+      "checks": {
+        "date": "all known Incident Date values (MMM-YY) of the component lie within one calendar month of each other",
+        "time": "all known Incident Time (24:00) values lie within 60 minutes of each other (circular clock distance)",
+        "location": "all known State values are equal and all known City values are equal after trimming and case-folding",
+        "vehicle": "all non-blank Same Vehicle ID values are equal; if the component has two or more distinct Same Vehicle IDs, it passes only if every report's latest version has a motor-vehicle Crash With value (not starting with non-motorist, not fixed object, not other, not unknown), i.e. ADS vehicles that hit each other"
+      },
+      "verdict_rule": "PASS if all four checks pass; otherwise FLAG with the failed checks listed",
+      "written_verdicts": "every FLAG component is read row by row (date, time, place, vehicle, crash partner, narrative opening) and given a written verdict in results/r4_key_verdicts.md: same crash (version or report correction), different crashes (over-merge), or cannot tell; the verdict file states who wrote it and that it was written after the rule ran",
+      "over_merge_rate": "components judged different crashes / components checked (3+ rows), with Wilson 95% interval; FLAG rate reported separately"
+    },
+    "under_merge": {
+      "units": "pairs of reports (latest versions) with different incident keys",
+      "candidate_block": "same Incident Date month and same State (known)",
+      "rule_U1_vehicle_time": "same non-blank Same Vehicle ID and both Incident Times known and within 30 minutes",
+      "rule_U2_similarity": "same known City, both Incident Times known and within 15 minutes, and structured agreement >= 0.90 over the config.json fields excluding Reporting Entity, Operating Entity, Incident Date, Incident Time (24:00), City, State, Model, Highest Injury Severity Alleged (a field counts only when known in both rows), with at least 20 such fields; and, when both cleaned narratives are non-empty, TF-IDF word cosine (config_r3 vectorizer fitted on all cleaned narratives of the population, without bigrams) >= 0.50",
+      "missed_pair": "a pair that meets U1 or U2",
+      "outputs": "number of missed pairs (by rule), rows and incidents involved, under-merge rate = incidents involved in a missed pair / incidents; list in results/r4_missed_pairs.csv",
+      "rerun": "merge every missed pair into one incident (union-find over the round 3 key plus missed pairs), rebuild the one-row-per-incident table with the same clean_row_rule, rerun P_clean (full features, all four models, 5 repeats) and report its metrics and P_naive minus P_clean_merged with incident bootstrap over the merged keys"
+    },
+    "residual_vector_check": "under P_clean (first repeat), count test rows whose structured feature vector is identical to a training row of a different incident; report count, share, the share with the same label, and macro-F1 and AUROC on those rows versus the rest"
+  },
+
+  "M5_company_detail": {
+    "protocol": "P_company as round 3 (leave one company out by sgo_lib entity_key of Reporting Entity on P_clean rows; companies with fewer than 20 clean incidents in the task population pooled into one held-out group)",
+    "report": "number of companies, number of held-out groups, members of the pooled group, per-group incidents, positives and share of incidents; largest company and its share",
+    "per_company_metrics": "macro-F1 and AUROC per held-out group with at least 10 positives and 10 negatives, with incident bootstrap 95% intervals",
+    "pooled_without_largest": "pooled out-of-fold macro-F1 and AUROC over all held-out rows except the largest company's rows (the models are those of the round 3 protocol, so the largest company stays in their training data)",
+    "populations": ["primary", "replication"]
+  },
+
+  "minor": {
+    "m2_power": "for the replication population: expected leakage-driven inflation = archive P_naive minus P_clean point value x (replication share of P_naive test rows with a same-incident row in training / archive share); minimum detectable difference at 80% power, two-sided 5% = 2.80 x bootstrap SD of the replication P_naive minus P_clean difference; reported per model, task and metric",
+    "m3_thresholds": "echo config.json bands (S1, S2 thresholds) into round4.json",
+    "m4_counts": "recompute and explain 1,516 (union-find key), 1,519 (latest-version Same Incident ID, blank ID = own incident, RQ3 unit) and 1,846 (round 2 label-noise reports with known first and latest four-level class)",
+    "m5_validity": "copy the one non-reproduced record of results/validity_100.csv into round4.json"
+  },
+  "honest_reading_rule": "every number as computed; intervals covering 0 are called not detected; nothing in this file changes after the first round 4 result"
+}
