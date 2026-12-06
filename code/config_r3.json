@@ -1,0 +1,70 @@
+{
+  "frozen_on": "2026-12-06",
+  "frozen_before": "any round 3 model was trained or any round 3 metric computed; SHA-256 in CONFIG_R3_SHA256.txt, checked by round3.py",
+  "hypothesis": "H1 duplicate leakage: training and testing on raw SGO rows with a random row split (P-naive) reports higher performance than a leakage-free protocol (P-clean: one row per incident, split grouped by incident)",
+  "populations": {
+    "primary": {"snapshot": "archive", "kind": "ADS"},
+    "secondary_replication": {"snapshot": "current", "kind": "ADS"},
+    "row_filter": "crash rows only, same rule as config.json population (drop the two no-incident report types and blank Incident Date)"
+  },
+  "incident_key": "connected components over Report ID and every non-blank Same Incident ID seen in any version of any report (union-find); a report whose versions never carry a Same Incident ID is its own incident",
+  "clean_row_rule": "latest version of each Report ID (highest Report Version, ties by file row); then one report per incident: operator's report first (Reporting Entity matches Operating Entity after removing punctuation and company suffixes, sgo_lib.is_operator), ties by Reporting Entity, then Report ID",
+  "tasks": {
+    "any_injury": {
+      "label_column": "Highest Injury Severity Alleged",
+      "positive": "four-level class injury or fatal (config.json severity_map)",
+      "negative": "four-level class none",
+      "dropped": "rows whose own class is unknown or unmapped (applied per row after the protocol selects its rows)",
+      "excluded_features": ["Highest Injury Severity Alleged"]
+    },
+    "vulnerable_road_user": {
+      "label_column": "Crash With",
+      "positive": "Crash With (case-folded, trimmed) starts with 'non-motorist' or equals 'motorcycle'",
+      "negative": "any other non-blank value except 'unknown'",
+      "dropped": "blank or 'unknown' Crash With",
+      "excluded_features": ["Crash With", "CP Pre-Crash Movement"]
+    }
+  },
+  "structured_features": {
+    "base": "the 60 config.json fields, normalised with sgo_lib.normalise_frame, of the row itself",
+    "always_excluded": ["Incident Date", "Incident Time (24:00)", "City", "Model", "SV Precrash Speed (MPH)"],
+    "speed": "SV Precrash Speed binned 0, 1-5, 6-15, 16-30, 31+, unknown (round2.speed_bin)",
+    "note": "Reporting Entity and Operating Entity stay as features, as a typical user of the CSV would keep them"
+  },
+  "text_features": {
+    "column": "Narrative",
+    "redacted_rule": "Narrative - CBI? = Y or the narrative starts with '[redacted' or '[may contain' -> empty text; inline '[XXX]' place-holders are removed",
+    "vectorizer": {"lowercase": true, "ngram_range": [1, 2], "min_df": 2, "max_features": 20000, "sublinear_tf": true, "token_pattern": "(?u)\\b[a-z][a-z0-9]+\\b"}
+  },
+  "leaky_terms": {
+    "rule": "regular expressions applied to the lower-cased narrative before vectorising; each match is replaced by a space",
+    "any_injury": ["\\binjur\\w*", "\\bhospital\\w*", "\\btransport(ed|ing|s)?\\b", "\\bambulance\\w*", "\\bparamedic\\w*", "\\bems\\b", "\\bemts?\\b", "\\bmedic\\w*", "\\bpain(s|ful)?\\b", "\\bhurt\\w*", "\\btreat(ed|ment|ing)?\\b", "\\bfatal\\w*", "\\bdied\\b", "\\bdeaths?\\b", "\\bkill\\w*", "\\bbleed\\w*", "\\bbruis\\w*", "\\bsore\\w*", "\\bconcuss\\w*", "\\bcomplain\\w*"],
+    "vulnerable_road_user": ["\\bcyclists?\\b", "\\bbicycl\\w*", "\\bbikes?\\b", "\\bbik(er|ers|ing)\\b", "\\bpedestrians?\\b", "\\bmotorcycl\\w*", "\\bmotorbik\\w*", "\\bscooters?\\b", "\\bskateboard\\w*", "\\bmoped\\w*", "\\bwheelchair\\w*", "\\bnon-motorists?\\b", "\\bwalk\\w*", "\\bjaywalk\\w*", "\\brider\\w*"]
+  },
+  "models": {
+    "lr": "OneHotEncoder(handle_unknown='infrequent_if_exist', min_frequency=5) + LogisticRegression(C=1.0, class_weight='balanced', max_iter=5000, solver='lbfgs')",
+    "rf": "OneHotEncoder(same) + RandomForestClassifier(n_estimators=300, class_weight='balanced', random_state=seed, n_jobs=4)",
+    "hgb": "OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=nan, min_frequency=5; unseen categories become missing values) + HistGradientBoostingClassifier(categorical_features=all, max_iter=200, learning_rate=0.1, early_stopping=False, class_weight='balanced', random_state=seed)",
+    "text": "TfidfVectorizer(text_features.vectorizer) + LogisticRegression(C=1.0, class_weight='balanced', max_iter=5000, solver='liblinear')",
+    "text_noleak": "same as text after removing the task's leaky_terms"
+  },
+  "protocols": {
+    "P_naive": "all crash rows (every version, every co-reporter); 5-fold StratifiedKFold on rows",
+    "P_version": "latest version of each Report ID (co-reporters kept as separate rows); 5-fold StratifiedKFold on rows",
+    "P_clean": "one row per incident (clean_row_rule); 5-fold StratifiedGroupKFold grouped by incident key",
+    "P_company": "P_clean rows; leave-one-company-out over Reporting Entity (sgo_lib.entity_key); companies with fewer than 20 clean incidents in the task population form one pooled held-out group"
+  },
+  "splits": {"folds": 5, "repeats": 5, "repeat_seeds": [101, 202, 303, 404, 505], "model_seed": 20261205, "headline_repeat": 0},
+  "decision_threshold": 0.5,
+  "metrics": {
+    "macro_f1": "sklearn f1_score(average='macro', labels=[0, 1]) of out-of-fold predictions at the decision threshold",
+    "auroc": "ROC AUC of out-of-fold probabilities",
+    "unit_of_report": "each protocol's own test rows (what a researcher would report)",
+    "intervals": "incident bootstrap: resample incident keys with replacement (1,000 draws, seed 7), take every row of each drawn incident in that protocol's out-of-fold table; percentile 95%",
+    "inflation": "P_naive minus P_clean (also P_version minus P_clean), joint incident bootstrap on the same draws for the interval",
+    "split_variability": "mean, minimum and maximum over the 5 repeats",
+    "near_copy": "under P_naive, share of test rows with another row of the same incident in the training folds; also with an identical structured feature vector, and with an identical cleaned narrative",
+    "seen_vs_unseen": "P_naive metrics on test rows with a same-incident row in training versus test rows without one"
+  },
+  "honest_reading_rule": "report every number as computed; inflation whose 95% interval covers 0 is called not detected; no model, feature, threshold or split is changed after the first run"
+}
