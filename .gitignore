@@ -5,3 +5,10 @@ __pycache__/
 data/
 *.csv
 .pytest_cache/
+
+# Paper files stay local until acceptance
+paper/
+*.pdf
+*.tex
+*.bib
+latex/
